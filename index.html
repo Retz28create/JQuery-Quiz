@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz App with a twist👻</title>
+    
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #111;
+            color: #ccc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            transition: background-color 0.1s;
+        }
+
+        .container {
+            background-color: #222;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            width: 90%;
+            max-width: 700px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .quiz-section {
+            text-align: center;
+        }
+
+        .hidden {
+            display: none;
+        }
+        
+        /* Animation classes */
+        .fade-out { 
+            opacity: 0; 
+            pointer-events: none; 
+            transition: opacity 0.5s ease-in-out; 
+        } 
+        .fade-in { 
+            opacity: 1; 
+            transition: opacity 0.5s ease-in-out; 
+        }
+
+        #quiz-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #444;
+            font-weight: bold;
+            color: #f00;
+        }
+
+        #question-container {
+            text-align: left;
+            min-height: 250px;
+            color: #eee;
+        }
+        #question-container h3 { color: #00bcd4; }
+
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 1px solid #555;
+            border-radius: 5px;
+            background-color: #333;
+            color: #eee;
+            cursor: pointer;
+            text-align: left;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .option-btn:hover:not(.disabled) {
+            background-color: #444;
+        }
+
+        .correct { background-color: #4caf50; border-color: #4caf50; }
+        .incorrect { background-color: #f44336; border-color: #f44336; }
+        .disabled { cursor: not-allowed; opacity: 0.5; }
+
+        /* --- BUTTON STYLING (AFFECTS ALL BUTTONS, EXCEPT START BUTTON OVERRIDES) --- */
+        button {
+            padding: 10px 20px;
+            background-color: #00bcd4;
+            color: black;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
+        button:hover { background-color: #0097a7; }
+
+        #start-btn, 
+        /* --- APPLY SAME STYLE TO FINAL BUTTON --- */
+        #results-screen button { 
+            background-color: #8B0000; /* Darker Red base */
+            color: white; /* White text for contrast */
+            border: 2px solid #ff0000;
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            /* Apply the pulsing animation */
+            animation: pulse-red 1.5s infinite alternate; 
+            filter: brightness(1.2); /* Slightly brighter red hue */
+        }
+        
+        #start-btn:hover,
+        #results-screen button:hover {
+            /* Quick flash to almost white/yellowish red */
+            background-color: #ff4500; 
+            color: black;
+            box-shadow: 0 0 15px #ff0000; /* Intense shadow on hover */
+            animation: none; /* Stop pulsing on hover */
+        }
+
+        @keyframes pulse-red {
+            0% {
+                box-shadow: 0 0 5px rgba(255, 0, 0, 0.4), 0 0 10px rgba(255, 0, 0, 0.2);
+            }
+            100% {
+                box-shadow: 0 0 15px rgba(255, 0, 0, 0.8), 0 0 25px rgba(255, 0, 0, 0.6);
+            }
+        }
+
+        #members-box {
+            margin-top: 40px;
+            padding: 15px;
+            border: 2px dashed #f00; 
+            border-radius: 5px;
+            background-color: #1a1a1a;
+            color: #f00; 
+            text-align: center;
+            transition: box-shadow 0.3s ease-in-out, background-color 0.05s;
+            cursor: default; 
+        }
+        
+        #members-box h4 {
+            margin-top: 0;
+            color: #f00;
+            text-shadow: 0 0 5px rgba(255, 0, 0, 0.7); 
+            border-bottom: 1px solid #444;
+            padding-bottom: 5px;
+        }
+        
+        #members-box ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        #members-box li {
+            font-family: 'Courier New', monospace; 
+            padding: 3px 0;
+            color: #ffcccc; 
+            text-shadow: 0 0 3px rgba(255, 0, 0, 0.5); 
+        }
+
+        /* Interaction Effect (Subtle Flash and Pulse) */
+        #members-box:hover {
+            background-color: #310000; 
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.8), 0 0 10px rgba(255, 0, 0, 0.5) inset;
+        }
+
+        #jumpscare-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: black;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: visibility 0s, opacity 0.05s ease-out; 
+        }
+        
+        #jumpscare-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .flash-red {
+            background-color: red !important;
+            transition: background-color 0.05s;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="suspense-sound" src="scream.mp3" preload="auto"></audio> 
+
+    <audio id="background-music" src="background_ambience.mp3" loop preload="auto"></audio>
+    
+    <div id="jumpscare-overlay">
+        <img id="jumpscare-image" src="https://i.pinimg.com/1200x/8e/53/4e/8e534ef76910c00b6111c8349f962bf6.jpg" alt="JUMPSCARE">
+    </div>
+
+    <div class="container">
+        <div id="start-screen" class="quiz-section fade-in">
+            <h1>Quiz App with a twist!!!😱</h1>
+            <p>You have 10 seconds per question. If the timer runs out... be alert!!!.</p>
+            
+            <button id="start-btn">Start Quiz</button>
+            
+            <div id="members-box">
+                <h4>— The Spirits Behind the Code —</h4>
+                <ul>
+                    <li>Coprade, Meia</li>
+                    <li>Cerzo, Kurt Russel</li>
+                    <li>Quebalayan, Cherrylyn</li>
+                </ul>
+            </div>
+            
+        </div>
+
+        <div id="quiz-area" class="quiz-section hidden">
+            <div id="quiz-header">
+                <span id="question-number">Question 1 / 20</span>
+                <span id="timer">Time: 10s</span>
+            </div>
+            
+            <div id="question-container">
+                </div>
+        </div>
+
+        <div id="results-screen" class="quiz-section hidden">
+            <h1>You Survived! 🎉</h1>
+            <p>Your final score is:</p>
+            <h2 id="final-score">0 / 20</h2>
+            <button onclick="window.location.reload()">Wanna play with me again?</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. Quiz Data (20 Easier Questions about jQuery, translated to English)
+        const quizQuestions = [
+            { question: "Which symbol is used as a shortcut for jQuery?", options: ["#", "$", "@", "&"], answer: "$"},
+            { question: "What does jQuery do to JavaScript?", options: ["Slows it down", "Makes it easier", "Makes it longer", "Replaces it"], answer: "Makes it easier"},
+            { question: "Which code would you use to **hide** an element?", options: ["$(selector).invisible();", "$(selector).hide();", "$(selector).delete();", "$(selector).gone();"], answer: "$(selector).hide();"},
+            { question: "Which code would you use to **show** an element?", options: ["$(selector).visible();", "$(selector).show();", "$(selector).appear();", "$(selector).on();"], answer: "$(selector).show();"},
+            { question: "Which selector is used to select the element with the ID 'header'?", options: ["$('header')", "$('.header')", "$('#header')", "$('!header')"], answer: "$('#header')"},
+            { question: "Which selector is used to select all elements with the CLASS 'button'?", options: ["$('button')", "$('.button')", "$('#button')", "$('*button')"], answer: "$('.button')"},
+            { question: "The method `.click()` is used for which type of event?", options: ["Mouse over", "Page load", "Keyboard press", "Click"], answer: "Click"},
+            { question: "The acronym DOM stands for...?", options: ["Data Object Model", "Document Original Model", "Document Object Model", "Dynamic Order Model"], answer: "Document Object Model"},
+            { question: "Which method adds new content to the **end** of an element?", options: [".prepend()", ".before()", ".append()", ".add()"], answer: ".append()"},
+            { question: "Which method **removes** an element from the page?", options: [".hide()", ".delete()", ".remove()", ".clear()"], answer: ".remove()"},
+            { question: "The code `$(this)` in jQuery refers to...?", options: ["The entire page", "The current element", "The previous element", "The window object"], answer: "The current element"},
+            { question: "The method `.css()` is used to change...?", options: ["HTML structure", "CSS style", "JavaScript function", "Server data"], answer: "CSS style"},
+            { question: "Which method changes the text content of an element?", options: [".content()", ".html()", ".text()", ".value()"], answer: ".text()"},
+            { question: "The `.ready()` function runs when...?", options: ["The user is ready", "The server is online", "The HTML document is ready", "The volume increases"], answer: "The HTML document is ready"},
+            { question: "Which method is used to get the **value** of an input field?", options: [".get()", ".content()", ".val()", ".input()"], answer: ".val()"},
+            { question: "The `.animate()` method is used to create an...?", options: ["Transition", "Loop", "Animation", "Event"], answer: "Animation"},
+            { question: "When using `$(element).parent()`, which element is returned?", options: ["The first element", "The child element", "The direct parent element", "All sibling elements"], answer: "The direct parent element"},
+            { question: "Which jQuery method is used to **toggle** (turn on/off) the display state?", options: [".switch()", ".turn()", ".toggle()", ".change()"], answer: ".toggle()"},
+            { question: "What is the purpose of the `attr()` method?", options: ["To add a class", "To add text", "To change attributes (like src, href)", "To change CSS"], answer: "To change attributes (like src, href)"},
+            { question: "The `$.ajax` method is used for communication with the...?", options: ["Database", "Server (asynchronous requests)", "Operating System", "Printer"], answer: "Server (asynchronous requests)"}
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        const TIME_PER_QUESTION = 10;
+        let timeLeft = TIME_PER_QUESTION;
+        let timerInterval;
+
+        // --- CONSTANTS ---
+        const FADE_DURATION_MS = 500; // 0.5 seconds fade (Fast and Smooth)
+        const FEEDBACK_DURATION_MS = 800; // Time to show correct/incorrect color
+
+        // --- DOM References and Shorthand ---
+        const $ = id => document.getElementById(id);
+        const body = document.body;
+
+        const jumpscareSound = $('suspense-sound'); 
+        const backgroundMusic = $('background-music');
+        const jumpscareOverlay = $('jumpscare-overlay');
+        const jumpscareImage = $('jumpscare-image');
+        const questionContainer = $('question-container');
+        const quizArea = $('quiz-area'); 
+
+        // --- Core Functions ---
+
+        const resetAndStartTimer = () => {
+            clearInterval(timerInterval);
+            timeLeft = TIME_PER_QUESTION;
+            $('timer').textContent = `Time: ${timeLeft}s`;
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                $('timer').textContent = `Time: ${timeLeft}s`;
+                
+                // Jumpscare trigger (when timer hits zero)
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleJumpscare();
+                }
+            }, 1000);
+        };
+
+        const loadQuestion = () => {
+            if (currentQuestionIndex >= quizQuestions.length) return showResults();
+
+            const qData = quizQuestions[currentQuestionIndex];
+            
+            $('question-number').textContent = `Question ${currentQuestionIndex + 1} / ${quizQuestions.length}`;
+
+            let html = `<h3>${currentQuestionIndex + 1}. ${qData.question}</h3>`;
+            qData.options.forEach(option => {
+                html += `<button class="option-btn" data-answer="${option}">${option}</button>`;
+            });
+
+            // 1. Load the new content into the inner container
+            questionContainer.innerHTML = html;
+            questionContainer.onclick = handleAnswerClick;
+            
+            // 2. Fade in the entire quiz area (0.5 seconds)
+            quizArea.classList.remove('fade-out');
+            quizArea.classList.add('fade-in');
+
+            resetAndStartTimer();
+        };
+        
+        const handleAnswerClick = (event) => {
+            const selectedButton = event.target;
+            // Prevent non-option clicks and disabled buttons
+            if (!selectedButton.classList.contains('option-btn') || selectedButton.classList.contains('disabled')) return;
+
+            clearInterval(timerInterval); 
+
+            // 1. Disable buttons immediately
+            document.querySelectorAll('.option-btn').forEach(btn => btn.classList.add('disabled'));
+            questionContainer.onclick = null; 
+
+            const selectedOption = selectedButton.dataset.answer;
+            const correct = quizQuestions[currentQuestionIndex].answer;
+
+            // 2. Check and Apply Visual Feedback
+            if (selectedOption === correct) {
+                selectedButton.classList.add('correct');
+                score++;
+            } else {
+                selectedButton.classList.add('incorrect');
+                const correctButton = document.querySelector(`[data-answer="${correct}"]`);
+                if (correctButton) correctButton.classList.add('correct');
+            }
+
+            // 3. Wait for visual feedback duration (800ms)
+            setTimeout(() => {
+                // *** Start the fade-out on the whole quiz area (#quiz-area) ***
+                quizArea.classList.remove('fade-in');
+                quizArea.classList.add('fade-out'); 
+
+                // 4. Wait for fade-out transition to complete (500ms / 0.5 seconds)
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    loadQuestion(); 
+                }, FADE_DURATION_MS); // 500ms
+                
+            }, FEEDBACK_DURATION_MS); // 800ms
+        };
+        
+        const handleJumpscare = () => {
+            // 1. STOP AMBIENT MUSIC
+            backgroundMusic.pause();
+            quizArea.classList.add('fade-out'); // Ensure quiz area fades out immediately
+
+            // 2. Jumpscare visual flash and scream sound
+            body.classList.add('flash-red');
+            jumpscareOverlay.style.visibility = 'visible'; 
+            jumpscareOverlay.style.opacity = 1; 
+
+            // Play the scream sound
+            jumpscareSound.currentTime = 0;
+            jumpscareSound.play().catch(e => console.error("Jumpscare audio failed:", e));
+
+            // 3. Hide jumpscare after a short duration (0.8 seconds)
+            setTimeout(() => {
+                jumpscareOverlay.style.opacity = 0;
+                body.classList.remove('flash-red');
+                
+                // 4. Complete the visual hiding and proceed
+                setTimeout(() => {
+                    jumpscareOverlay.style.visibility = 'hidden'; 
+                    currentQuestionIndex++;
+                    
+                    // 5. RESUME AMBIENT MUSIC
+                    backgroundMusic.play().catch(e => {
+                        console.warn("Background music resume failed, browser might require user interaction again.", e);
+                    });
+                    
+                    loadQuestion();
+                }, 500); 
+                
+            }, 800); 
+        };
+
+        const showResults = () => {
+            clearInterval(timerInterval);
+            backgroundMusic.pause(); // Stop music when quiz ends
+            
+            // Fade out the quiz area before showing results
+            quizArea.classList.remove('fade-in');
+            quizArea.classList.add('fade-out');
+            
+            setTimeout(() => {
+                quizArea.classList.add('hidden');
+                $('final-score').textContent = `${score} / ${quizQuestions.length}`;
+                $('results-screen').classList.remove('hidden');
+            }, FADE_DURATION_MS); // Wait 0.5 seconds for the fade out
+        };
+
+        // --- Quiz Start ---
+        $('start-btn').addEventListener('click', () => {
+            // 1. Start the music immediately on button click
+            backgroundMusic.play().catch(e => {
+                console.error("Background music failed to start:", e);
+                alert("The browser is blocking audio autoplay. Click 'OK' and the 'Start Quiz' button again."); 
+            });
+
+            // 2. Start the fade-out on the start screen
+            $('start-screen').classList.add('fade-out');
+            
+            // 3. Wait for the start screen fade-out (500ms / 0.5 seconds)
+            setTimeout(() => {
+                $('start-screen').classList.add('hidden');
+                
+                // 4. Show the quiz area (will fade in when loadQuestion is called)
+                quizArea.classList.remove('hidden');
+                
+                loadQuestion();
+            }, FADE_DURATION_MS); // 500ms
+        });
+
+        // Initial Timer Display
+        $('timer').textContent = `Time: ${TIME_PER_QUESTION}s`;
+    </script>
+
+</body>
+</html>
