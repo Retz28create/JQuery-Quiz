@@ -38,7 +38,6 @@
             display: none;
         }
         
-        /* Animation classes */
         .fade-out { 
             opacity: 0; 
             pointer-events: none; 
@@ -88,7 +87,6 @@
         .incorrect { background-color: #f44336; border-color: #f44336; }
         .disabled { cursor: not-allowed; opacity: 0.5; }
 
-        /* --- BUTTON STYLING (AFFECTS ALL BUTTONS, EXCEPT START BUTTON OVERRIDES) --- */
         button {
             padding: 10px 20px;
             background-color: #00bcd4;
@@ -103,26 +101,26 @@
         button:hover { background-color: #0097a7; }
 
         #start-btn, 
-        /* --- APPLY SAME STYLE TO FINAL BUTTON --- */
+  \
         #results-screen button { 
-            background-color: #8B0000; /* Darker Red base */
-            color: white; /* White text for contrast */
+            background-color: #8B0000; /* Dark Red */
+            color: white; 
             border: 2px solid #ff0000;
             font-size: 20px;
             font-weight: bold;
             letter-spacing: 1px;
             /* Apply the pulsing animation */
             animation: pulse-red 1.5s infinite alternate; 
-            filter: brightness(1.2); /* Slightly brighter red hue */
+            filter: brightness(1.2); /* bright red hue */
         }
         
         #start-btn:hover,
         #results-screen button:hover {
-            /* Quick flash to almost white/yellowish red */
+         
             background-color: #ff4500; 
             color: black;
-            box-shadow: 0 0 15px #ff0000; /* Intense shadow on hover */
-            animation: none; /* Stop pulsing on hover */
+            box-shadow: 0 0 15px #ff0000; 
+            animation: none; 
         }
 
         @keyframes pulse-red {
@@ -167,7 +165,7 @@
             text-shadow: 0 0 3px rgba(255, 0, 0, 0.5); 
         }
 
-        /* Interaction Effect (Subtle Flash and Pulse) */
+        
         #members-box:hover {
             background-color: #310000; 
             box-shadow: 0 0 30px rgba(255, 0, 0, 0.8), 0 0 10px rgba(255, 0, 0, 0.5) inset;
@@ -248,7 +246,7 @@
     </div>
 
     <script>
-        // 1. Quiz Data (20 Easier Questions about jQuery, translated to English)
+      
         const quizQuestions = [
             { question: "Which symbol is used as a shortcut for jQuery?", options: ["#", "$", "@", "&"], answer: "$"},
             { question: "What does jQuery do to JavaScript?", options: ["Slows it down", "Makes it easier", "Makes it longer", "Replaces it"], answer: "Makes it easier"},
@@ -278,11 +276,11 @@
         let timeLeft = TIME_PER_QUESTION;
         let timerInterval;
 
-        // --- CONSTANTS ---
-        const FADE_DURATION_MS = 500; // 0.5 seconds fade (Fast and Smooth)
-        const FEEDBACK_DURATION_MS = 800; // Time to show correct/incorrect color
+        
+        const FADE_DURATION_MS = 500; 
+        const FEEDBACK_DURATION_MS = 800; 
 
-        // --- DOM References and Shorthand ---
+  
         const $ = id => document.getElementById(id);
         const body = document.body;
 
@@ -304,7 +302,7 @@
                 timeLeft--;
                 $('timer').textContent = `Time: ${timeLeft}s`;
                 
-                // Jumpscare trigger (when timer hits zero)
+                // Jumpscare trigger 
                 if (timeLeft <= 0) {
                     clearInterval(timerInterval);
                     handleJumpscare();
@@ -324,11 +322,9 @@
                 html += `<button class="option-btn" data-answer="${option}">${option}</button>`;
             });
 
-            // 1. Load the new content into the inner container
             questionContainer.innerHTML = html;
             questionContainer.onclick = handleAnswerClick;
-            
-            // 2. Fade in the entire quiz area (0.5 seconds)
+          
             quizArea.classList.remove('fade-out');
             quizArea.classList.add('fade-in');
 
@@ -337,19 +333,18 @@
         
         const handleAnswerClick = (event) => {
             const selectedButton = event.target;
-            // Prevent non-option clicks and disabled buttons
+         
             if (!selectedButton.classList.contains('option-btn') || selectedButton.classList.contains('disabled')) return;
 
             clearInterval(timerInterval); 
 
-            // 1. Disable buttons immediately
+          
             document.querySelectorAll('.option-btn').forEach(btn => btn.classList.add('disabled'));
             questionContainer.onclick = null; 
 
             const selectedOption = selectedButton.dataset.answer;
             const correct = quizQuestions[currentQuestionIndex].answer;
 
-            // 2. Check and Apply Visual Feedback
             if (selectedOption === correct) {
                 selectedButton.classList.add('correct');
                 score++;
@@ -359,27 +354,26 @@
                 if (correctButton) correctButton.classList.add('correct');
             }
 
-            // 3. Wait for visual feedback duration (800ms)
+      
             setTimeout(() => {
-                // *** Start the fade-out on the whole quiz area (#quiz-area) ***
+          
                 quizArea.classList.remove('fade-in');
                 quizArea.classList.add('fade-out'); 
 
-                // 4. Wait for fade-out transition to complete (500ms / 0.5 seconds)
                 setTimeout(() => {
                     currentQuestionIndex++;
                     loadQuestion(); 
-                }, FADE_DURATION_MS); // 500ms
+                }, FADE_DURATION_MS); 
                 
-            }, FEEDBACK_DURATION_MS); // 800ms
+            }, FEEDBACK_DURATION_MS); 
         };
         
         const handleJumpscare = () => {
             // 1. STOP AMBIENT MUSIC
             backgroundMusic.pause();
-            quizArea.classList.add('fade-out'); // Ensure quiz area fades out immediately
+            quizArea.classList.add('fade-out');
 
-            // 2. Jumpscare visual flash and scream sound
+            // 2. Jumpscare and scream sound
             body.classList.add('flash-red');
             jumpscareOverlay.style.visibility = 'visible'; 
             jumpscareOverlay.style.opacity = 1; 
@@ -388,12 +382,12 @@
             jumpscareSound.currentTime = 0;
             jumpscareSound.play().catch(e => console.error("Jumpscare audio failed:", e));
 
-            // 3. Hide jumpscare after a short duration (0.8 seconds)
+      
             setTimeout(() => {
                 jumpscareOverlay.style.opacity = 0;
                 body.classList.remove('flash-red');
                 
-                // 4. Complete the visual hiding and proceed
+             
                 setTimeout(() => {
                     jumpscareOverlay.style.visibility = 'hidden'; 
                     currentQuestionIndex++;
@@ -413,7 +407,7 @@
             clearInterval(timerInterval);
             backgroundMusic.pause(); // Stop music when quiz ends
             
-            // Fade out the quiz area before showing results
+   
             quizArea.classList.remove('fade-in');
             quizArea.classList.add('fade-out');
             
@@ -421,34 +415,33 @@
                 quizArea.classList.add('hidden');
                 $('final-score').textContent = `${score} / ${quizQuestions.length}`;
                 $('results-screen').classList.remove('hidden');
-            }, FADE_DURATION_MS); // Wait 0.5 seconds for the fade out
+            }, FADE_DURATION_MS); 
         };
 
         // --- Quiz Start ---
         $('start-btn').addEventListener('click', () => {
-            // 1. Start the music immediately on button click
+   
             backgroundMusic.play().catch(e => {
                 console.error("Background music failed to start:", e);
                 alert("The browser is blocking audio autoplay. Click 'OK' and the 'Start Quiz' button again."); 
             });
 
-            // 2. Start the fade-out on the start screen
             $('start-screen').classList.add('fade-out');
             
-            // 3. Wait for the start screen fade-out (500ms / 0.5 seconds)
+ 
             setTimeout(() => {
                 $('start-screen').classList.add('hidden');
                 
-                // 4. Show the quiz area (will fade in when loadQuestion is called)
+
                 quizArea.classList.remove('hidden');
                 
                 loadQuestion();
-            }, FADE_DURATION_MS); // 500ms
+            }, FADE_DURATION_MS); 
         });
 
-        // Initial Timer Display
         $('timer').textContent = `Time: ${TIME_PER_QUESTION}s`;
     </script>
 
 </body>
+
 </html>
